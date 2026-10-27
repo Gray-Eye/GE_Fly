@@ -1,0 +1,132 @@
+C:\Users\Admin\AppData\LocalLow\LuGus Studios\Liftoff Micro Drones
+cd Documents/Grey_Eye/projects/Grey_Eye_Fly
+python liftoff_telemetry_csv_10hz.py
+
+
+Liftoff: Micro Drones (and the standard Liftoff) includes a native, built-in UDP
+Telemetry Stream designed for researchers, AI developers, and motion rigs.
+
+Rather than hacking game memory, you tell the game to broadcast binary flight
+packets over your local network to an IP and port of your choice.
+
+Step 1: Enable Telemetry in Liftoff
+
+You activate the stream by placing a configuration file named
+TelemetryConfiguration.json into the game’s local app data folder.
+
+1. Navigate to your OS folder:
+
+  - Windows:
+    C:\Users\<YourUsername>\AppData\LocalLow\LuGus Studios\Liftoff: Micro
+    Drones\
+    (Press Win + R, paste %userprofile%\AppData\LocalLow\LuGus Studios\ and
+    enter the Micro Drones folder).
+  - macOS:
+    ~/Library/Application Support/LuGus Studios/Liftoff: Micro Drones/
+  - Linux:
+    ~/.config/unity3d/LuGus Studios/Liftoff: Micro Drones/
+
+2. Create TelemetryConfiguration.json
+
+Inside that folder, create a new text file named TelemetryConfiguration.json and
+paste the following:
+
+{
+  "EndPoint": "127.0.0.1:9001",
+  "StreamFormat": [
+    "Timestamp",
+    "Position",
+    "Attitude",
+    "Velocity",
+    "Gyro",
+    "Input"
+  ]
+}
+
+  - EndPoint: The IP and UDP port to send data to (127.0.0.1:9001 means
+    localhost).
+  - StreamFormat: The exact sequence of fields the game will pack into the UDP
+    binary packet. Whenever you reset your drone in-game (press the reset key),
+    Liftoff automatically reloads this JSON file.
+
+Step 2: Understand the Data Layout
+
+Every item in the stream is encoded as a standard 32-bit floating point number
+(4-byte float, little-endian):
+
+  - Coordinate System: Unity left-handed, Y-Up (X = Right, Y = Up, Z = Forward).
+  - Timestamp: 1 float (flight time in seconds since reset).
+  - Position: 3 floats (posX, posY, posZ in meters).
+  - Attitude: 3 floats (Euler angles: Pitch, Roll, Yaw in degrees).
+  - Velocity: 3 floats (velX, velY, velZ in m/s).
+  - Gyro: 3 floats (angular rates in deg/s around each axis).
+  - Input: 4 floats (Your physical stick inputs: Throttle, Roll, Pitch, Yaw from
+    -1.0 to 1.0).
+
+(Other available fields you can append: "Battery" for live voltage, and
+"MotorRPM" for individual motor speeds).
+
+Step 3: Python Script to Receive the Data
+
+With standard Python, use socket and struct to unpack the stream in real time.
+
+Save this script as liftoff_telemetry.py and run it:
+
+import socket
+import struct
+
+# 1. Set up UDP listener socket matching your JSON EndPoint
+UDP_IP = "127.0.0.1"
+UDP_PORT = 9001
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.bind((UDP_IP, UDP_PORT))
+
+print(f"Listening for Liftoff Micro Drones telemetry on {UDP_IP}:{UDP_PORT}...")
+
+# Format string: 17 floats (4 bytes each) = 68 bytes total
+# '<' = little-endian, '17f' = 17 single-precision floats
+PACKET_FORMAT = "<17f"
+EXPECTED_SIZE = struct.calcsize(PACKET_FORMAT)
+
+try:
+    while True:
+        data, addr = sock.recvfrom(1024)
+        
+        if len(data) == EXPECTED_SIZE:
+            unpacked = struct.unpack(PACKET_FORMAT, data)
+            
+            # Map values according to your StreamFormat array
+            timestamp = unpacked[0]
+            pos_x, pos_y, pos_z = unpacked[1], unpacked[2], unpacked[3]
+            pitch, roll, yaw    = unpacked[4], unpacked[5], unpacked[6]
+            vel_x, vel_y, vel_z = unpacked[7], unpacked[8], unpacked[9]
+            gyro_x, gyro_y, gyro_z = unpacked[10], unpacked[11], unpacked[12]
+            throt, in_roll, in_pitch, in_yaw = unpacked[13], unpacked[14], unpacked[15], unpacked[16]
+
+            # Print telemetry summary to terminal
+            print(f"[{timestamp:6.2f}s] "
+                  f"Pos (X,Y,Z): ({pos_x:5.1f}, {pos_y:5.1f}, {pos_z:5.1f}) m | "
+                  f"Speed: {(vel_x**2 + vel_y**2 + vel_z**2)**0.5:4.1f} m/s | "
+                  f"Throttle: {throt:4.2f}")
+except KeyboardInterrupt:
+    print("\nListener stopped.")
+finally:
+    sock.close()
+
+Practical Uses for Autonomous Development
+
+Once you have this raw flight telemetry exiting the simulator into Python, you
+can:
+
+1.  Software-in-the-Loop (SITL): Test your autonomous Python navigation logic
+    (e.g., waypoint tracking or obstacle avoidance algorithms) against real
+    simulated flight physics before risking your physical drone hardware.
+2.  Blackbox Plotting: Stream your flights into a CSV file or matplotlib
+    dashboard to analyze your cornering lines, throttle usage, and speed decay.
+3.  Hardware Motion Platforms: Feed the Pitch, Roll, and Gyro telemetry out to
+    servos or motion chairs to physically tilt with the drone.
+
+
+
+

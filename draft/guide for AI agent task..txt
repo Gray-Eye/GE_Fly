@@ -1,0 +1,5 @@
+guide for AI agent task.
+
+This looks ok. But, the implementations need to be sequential. First, effectively acquiring the flying data telemetry, storing, reading. Once this is verified and approved (by me) we can continue. You should have doen this way instead of developping everything at once. You also miss the very first step : Configure the Socket Stream in the Game with a JSON file. You also overwrote the flying_data_simulator without me telling you to do so. 
+
+To resume, put all your work in a /draft folder inside Grey_Eye_Fly and start over. Once the telemetry acquiring looks okay, I'll start a flight in the simulator and come back to you, so we can verify before going further. Do you understand ? 

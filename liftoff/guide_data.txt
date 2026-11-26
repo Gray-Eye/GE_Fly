@@ -1,5 +1,5 @@
 C:\Users\Admin\AppData\LocalLow\LuGus Studios\Liftoff Micro Drones
-cd Documents/Grey_Eye/projects/Grey_Eye_Fly
+cd Documents/Grey_Eye/projects/GE_Fly/liftoff/draft
 python liftoff_telemetry_csv_10hz.py
 
 

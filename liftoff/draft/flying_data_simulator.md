@@ -4,8 +4,8 @@ End-to-end data pipeline on Windows for **Liftoff: Micro Drones**: low-level UDP
 socket reading → batched relational SQLite storage → metadata linking → automated
 session linking → analytics views. Python stdlib only.
 
-**Project:** Grey_Eye_Fly (private until released). Lives inside the Grey_Eye_Fly
-project folder, alongside the aircraft design documents.
+**Project:** GE_Fly (private until released). Lives inside `liftoff\draft\`, the
+simulator branch of the project.
 
 ```
    [ Liftoff: Micro Drones ]
@@ -113,10 +113,10 @@ GROUP BY session_id;
   (draft Step 5 hardcoded `drone_data`/`track_data`).
 - The `v_flight_telemetry_complete` view is created by
   `schema_manager.create_views()`, not as a standalone SQL snippet.
-- All Python files live at the project root of `Grey_Eye_Fly`; no `src\`,
-  `tests\`, `data\`, or `output\` folders were created in advance.
+- All Python files live together in `liftoff\draft\`; no `src\`, `tests\`,
+  `data\`, or `output\` folders were created in advance.
 
 ## Queue
 
 See `NEXT_BUILD.md` for the increment-level queue (M1–M3, all DONE).
-Increments are logged at TOP1 (`task-completed\`) with `Project: Grey_Eye_Fly`.
+Increments are logged at TOP1 (`task\task-completed\`) with `Project: GE_Fly`.

@@ -1,16 +1,20 @@
-# Grey_Eye_Fly — Project Queue
-# Updated: 2026-11-06
+# GE_Fly — Project Queue
+# Updated: 2026-11-26
 # One increment at a time. Stop for the owner's validation.
 
-## Focus task
+## Focus
 
-`flying_data_simulator.md` — end-to-end telemetry data pipeline on Windows for
-**Liftoff: Micro Drones**: UDP socket listener → batched SQLite storage → metadata
-linking → automated session linking → analytics views.
+`liftoff\draft\flying_data_simulator.md` — end-to-end telemetry data pipeline on
+Windows for **Liftoff: Micro Drones**: UDP socket listener → batched SQLite storage
+→ metadata linking → automated session linking → analytics views.
 
-Project: Grey_Eye_Fly (ESP32-based aircraft project; telemetry simulator lives here).
 Private until released. No publication, no public remote, no sharing outside this
 machine before release.
+
+## Layout since 2026-11-26
+
+`Grey_Eye_Fly` → `GE_Fly`; the simulator work moved under `liftoff\` (`draft`,
+`dev`, `valid`, `data`); `mecha\` was created for the real aircraft. ADR-005.
 
 ## Milestones
 
@@ -26,15 +30,15 @@ M3 — Automated linking + pipeline + analytics                            (Step
   M3.1  main_pipeline.py — wire M1+M2, session reset linking              DONE  2026-11-06
   M3.2  v_flight_telemetry_complete view + analytics query                DONE  2026-11-06
 
+## Queued
+
+Nothing. The pipeline is complete and the aircraft has no direction yet; both are
+the owner's to set.
+
 ## Rules in force
 
 - Private until released (AGENTS.md rule 1).
-- No local bookkeeping: no `working\`, no `task-completed\` in this project.
-  Increments are logged at TOP1 with `Project: Grey_Eye_Fly`.
-- No empty folders: `src\`, `tests\`, `data\`, `output\` appear only when a
-  file actually needs them.
+- No local bookkeeping: no `task\` folder in this project. Increments are logged
+  at TOP1 with `Project: GE_Fly`.
+- No empty folders invented in advance.
 - Python stdlib only.
-
-## Dependencies
-
-None. M1 is self-contained (no M2/M3 prerequisite).
